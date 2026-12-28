@@ -63,6 +63,7 @@ Success rate (%) over 2,000 samples: 4 suites × 10 tasks × 50 initial states.
 | Agent | Params | Interface | Average | Spatial | Object | Goal | Long | Samples |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [SPAR-9B-RL-LIBERO-Fast](https://arxiv.org/abs/2612.22941) | 9B | JSON | **98.9** | 98.8 | 100.0 | 99.0 | 97.8 | [csv](data/libero/results/spar-9b-rl-libero-fast.csv) |
+| [Native-RUA-9B](https://arxiv.org/abs/2612.28879) | 9B | Code | **94.8** | 95.2 | 99.6 | 95.4 | 88.8 | [csv](data/libero/results/nativerua-9b.csv) |
 | [PyRUA-Coder-1.0](https://arxiv.org/abs/2612.17172) | 27B | Code | **89.8** | 89.0 | 99.8 | 82.8 | 87.6 | [csv](data/libero/results/pyrua-coder-1-0.csv) |
 | [SmolRUA-VL-2B-SFT](https://huggingface.co/OpenPhysLab/SmolRUA-VL-2B-SFT) | 2B | JSON | **89.6** | 97.6 | 99.4 | 97.8 | 63.4 | [csv](data/libero/results/smolrua-vl-2b-sft.csv) |
 | [Rehearse-4B](https://huggingface.co/zcheng256/Rehearse-4B-LIBERO) | 4B | JSON | **87.2** | 88.8 | 98.8 | 86.8 | 74.2 | [csv](data/libero/results/rehearse-4b.csv) |
