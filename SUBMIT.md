@@ -8,22 +8,23 @@ This page is the same for every benchmark. Each benchmark's guide adds its sampl
 
 ## How much to run
 
-| | LIBERO | RoboDojo | RoboLab-120 |
-|---|---|---|---|
-| **Samples** | **2,000** | **2,100** | **1,200** |
-| | 40 tasks × 50 init states | 42 tasks × 50 layouts | 120 tasks × 10 runs |
-| **How often** | once per sample | once per sample | 10 runs of each task |
-| **Only a part of it?** | no, all 2,000 | no, all 2,100 | no, all 1,200 |
-| **A rollout crashed?** | it counts as a failure | up to two more tries, only if the simulator crashed | run that one again, only if the simulator or a server cut it off |
-| **Already ran it, without recorded states?** | no need to run it again: carry out the logged actions once more and record then | [ask us](https://github.com/Littleor/RUA-Leaderboards/issues) before you run it again | no need to run it again: carry out the logged actions once more and record then |
-| **Guide** | [LIBERO](submission/libero/SUBMIT.md#how-much-to-run) | [RoboDojo](submission/robodojo/SUBMIT.md#how-much-to-run) | [RoboLab-120](submission/robolab/SUBMIT.md#how-much-to-run) |
+| | LIBERO | RoboDojo | RoboDojo Real-time | RoboLab-120 |
+|---|---|---|---|---|
+| **Samples** | **2,000** | **2,100** | **250** | **1,200** |
+| | 40 tasks × 50 init states | 42 tasks × 50 layouts | 5 tasks × 50 layouts | 120 tasks × 10 runs |
+| **While the agent thinks** | the world stands still | the world stands still | **the world goes on** | the world stands still |
+| **How often** | once per sample | once per sample | once per sample | 10 runs of each task |
+| **Only a part of it?** | no, all 2,000 | no, all 2,100 | no, all 250 | no, all 1,200 |
+| **A rollout crashed?** | it counts as a failure | up to two more tries, only if the simulator crashed | up to two more tries, only if the simulator or the model server crashed | run that one again, only if the simulator or a server cut it off |
+| **Already ran it, without recorded states?** | no need to run it again: carry out the logged actions once more and record then | [ask us](https://github.com/Littleor/RUA-Leaderboards/issues) before you run it again | it has to be run again | no need to run it again: carry out the logged actions once more and record then |
+| **Guide** | [LIBERO](submission/libero/SUBMIT.md#how-much-to-run) | [RoboDojo](submission/robodojo/SUBMIT.md#how-much-to-run) | [RoboDojo Real-time](submission/robodojo-realtime/SUBMIT.md#how-much-to-run) | [RoboLab-120](submission/robolab/SUBMIT.md#how-much-to-run) |
 
 - **Full runs only**, on every benchmark. `check.py` lists the samples that are missing, and prints `READY` only when none is.
 - **Never the best of several tries.** Each sample is one rollout, and it counts however it ended. Do not run a failed sample again, and do not average over seeds.
 - **You can submit to one benchmark only.** Each has its own board.
 - **Recorded states** are what the 3D replay plays. If your run saved them as the guide says, nothing has to be run again.
 
-**Not run yet?** Read the guide first: it is easiest to record the replays while the agent runs. For RoboDojo there is no tested way to do it afterwards.
+**Not run yet?** Read the guide first: it is easiest to record the replays while the agent runs. For RoboDojo there is no tested way to do it afterwards, and for RoboDojo Real-time it is not possible.
 
 **Using a coding agent?** Give it this line, with your benchmark and folder:
 
@@ -43,15 +44,15 @@ my-run/
   images/<sample>/...      the camera images the model saw (recommended)
 ```
 
-RoboDojo and RoboLab-120 also need `scenes/`. If you submit to several benchmarks, each gets its own folder, dataset and entry on the board. Two real samples of each show the format: [`example/libero/`](example/libero), [`example/robodojo/`](example/robodojo) and [`example/robolab/`](example/robolab).
+RoboDojo, RoboDojo Real-time and RoboLab-120 also need `scenes/`. If you submit to several benchmarks, each gets its own folder, dataset and entry on the board. Two real samples each show the format: [`example/libero/`](example/libero), [`example/robodojo/`](example/robodojo) and [`example/robolab/`](example/robolab). For RoboDojo Real-time take RoboDojo's, with [these additions](submission/robodojo-realtime/SUBMIT.md#what-you-hand-in).
 
 ### submission.json
 
-These fields are the same for every benchmark. The guides list the others and show a whole file: [LIBERO](submission/libero/SUBMIT.md#submissionjson), [RoboDojo](submission/robodojo/SUBMIT.md#submissionjson), [RoboLab-120](submission/robolab/SUBMIT.md#submissionjson).
+These fields are the same for every benchmark. The guides list the others and show a whole file: [LIBERO](submission/libero/SUBMIT.md#submissionjson), [RoboDojo](submission/robodojo/SUBMIT.md#submissionjson), [RoboDojo Real-time](submission/robodojo-realtime/SUBMIT.md#submissionjson), [RoboLab-120](submission/robolab/SUBMIT.md#submissionjson).
 
 | Field | |
 |---|---|
-| `benchmark` | `"libero"`, `"robodojo"` or `"robolab"` |
+| `benchmark` | `"libero"`, `"robodojo"`, `"robodojo-realtime"` or `"robolab"` |
 | `agent.name`, `agent.params` | e.g. `"TurboRUA-SFT"`, `"4B"` |
 | `agent.interface` | `"json"` (one structured action per turn), `"code"` (writes code) or `"mcp"` (calls tools) |
 | `agent.training` | optional: `{"sft": true, "rl": false}` for supervised fine-tuning only. Report robot-specific training of the evaluated agent, excluding base model training and frozen tools. Omit any flag you cannot verify. |
@@ -91,7 +92,7 @@ One line per sample, for [every sample of your run](#how-much-to-run):
 {"sample": "spatial-00-07", "success": true, "steps": 113, "turns": 9, "output_tokens": 6575, "end_reason": "success"}
 ```
 
-- `sample`, `success` and `steps` (control steps run) are required. RoboDojo and RoboLab-120 also need `score`.
+- `sample`, `success` and `steps` (control steps run) are required. All benchmarks but LIBERO also need `score`.
 - `success` is the benchmark's own check in the simulator. What the agent says about its own progress does not count.
 - `turns`, `output_tokens` and `end_reason` (why the rollout stopped, e.g. `success`, `step_limit`, `token_limit`) are optional.
 - One rollout per sample: none is dropped or run again for a better result. The guides say what to do after a crash.
@@ -119,10 +120,11 @@ One line per sample, for [every sample of your run](#how-much-to-run):
 - `input`: what is new to the model in this turn. The first turn includes the system prompt, as a text item with `"role": "system"`.
 - `output`: the model's own text. `reasoning` is optional.
 - `calls`: the robot or tool calls of the turn. `steps: [a, b]` means the call ran control steps `a` to `b`, so the trace can follow the replay; leave it out for calls that do not move the robot. A call may have `images` too.
+- `waits`: only for RoboDojo Real-time, how long the agent took, see [its guide](submission/robodojo-realtime/SUBMIT.md#traces).
 
 ### states/&lt;sample&gt;.npz
 
-This is what the 3D replay plays. What to record depends on the simulator, and each guide has the code: [LIBERO](submission/libero/SUBMIT.md#states), [RoboDojo](submission/robodojo/SUBMIT.md#states-and-scenes), [RoboLab-120](submission/robolab/SUBMIT.md#states-and-scenes).
+This is what the 3D replay plays. What to record depends on the simulator, and each guide has the code: [LIBERO](submission/libero/SUBMIT.md#states), [RoboDojo](submission/robodojo/SUBMIT.md#states-and-scenes), [RoboDojo Real-time](submission/robodojo-realtime/SUBMIT.md#run-it), [RoboLab-120](submission/robolab/SUBMIT.md#states-and-scenes).
 
 ### README.md
 
@@ -177,10 +179,11 @@ Use the badge image and agent page URL for your benchmark (replace `<id>` with y
 |---|---|---|
 | LIBERO | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/<id>.svg` | `https://littleor.github.io/RUA-Leaderboards/model/<id>/` |
 | RoboDojo | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robodojo/<id>.svg` | `https://littleor.github.io/RUA-Leaderboards/robodojo/model/<id>/` |
+| RoboDojo Real-time | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robodojo-realtime/<id>.svg` | `https://littleor.github.io/RUA-Leaderboards/robodojo-realtime/model/<id>/` |
 | RoboLab-120 | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robolab/<id>.svg` | `https://littleor.github.io/RUA-Leaderboards/robolab/model/<id>/` |
 
 - The badge image is generated automatically once your pull request is merged (before then it shows as broken or alt text) and updates by itself whenever the leaderboard changes.
-- For RoboDojo or RoboLab-120, update the benchmark tag, name, scores, badge and page URLs, and list `scenes/` under Contents. Leave out any optional links or fields that do not apply.
+- For any benchmark but LIBERO, update the benchmark tag, name, scores, badge and page URLs, and list `scenes/` under Contents. Leave out any optional links or fields that do not apply.
 
 ## 2. Check and upload
 
@@ -195,7 +198,7 @@ Keep the `-eval-results` suffix on the Hugging Face dataset name (e.g. `<you>/my
 
 ## 3. Open a pull request
 
-[Fork this repository](https://github.com/Littleor/RUA-Leaderboards/fork) and change two files, in your benchmark's folder, `data/libero/`, `data/robodojo/` or `data/robolab/`:
+[Fork this repository](https://github.com/Littleor/RUA-Leaderboards/fork) and change two files, in your benchmark's folder, `data/libero/`, `data/robodojo/`, `data/robodojo-realtime/` or `data/robolab/`:
 
 | File | |
 |---|---|
@@ -236,7 +239,7 @@ If something does not match, we reply in the pull request. Runs that differ from
 
 ## If you are an agent doing this for someone
 
-1. Read the benchmark's guide too: [LIBERO](submission/libero/SUBMIT.md), [RoboDojo](submission/robodojo/SUBMIT.md) or [RoboLab-120](submission/robolab/SUBMIT.md). If you were not told which benchmark it is, ask.
+1. Read the benchmark's guide too: [LIBERO](submission/libero/SUBMIT.md), [RoboDojo](submission/robodojo/SUBMIT.md), [RoboDojo Real-time](submission/robodojo-realtime/SUBMIT.md) or [RoboLab-120](submission/robolab/SUBMIT.md). If you were not told which benchmark it is, ask.
 2. Read their run's logs and write the folder above, including [`README.md`](#readmemd) with the agent's info, links, evaluation summary, link to the RUA Leaderboard website and pre-placed rank badge (matching the `<id>` used for the CSV and `agents.json`). Convert what is there; never make up a value. If a required field or file is missing, say which and ask. For `evaluation`, take what the logs show, ask once for the rest, and leave out what nobody knows.
 3. Run `check.py` until it prints `READY`. Do not change results to make it pass. Fill the printed scores into `README.md` and run `check.py` again if needed.
 4. Look for private content (local paths, host names, keys) in the files and show them what you found.

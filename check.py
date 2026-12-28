@@ -34,6 +34,10 @@ CONFIGS = {  # config: (dimension, samples, layouts)
     c: (d, 25 if d == "Generalization" else 50, LAYOUTS.get(c, 30 if c.endswith("_random") else 55))
     for d, tasks in DIMENSIONS.items() for t in tasks.split() for c in ([t, f"{t}_random"] if d == "Generalization" else [t])
 }
+# The real-time board: RoboDojo's tasks in which something moves by itself (a conveyor, a second arm). The world goes on while the agent thinks
+REALTIME = "robodojo-realtime"
+MOVING = ("match_and_pick_from_conveyor", "pick_from_conveyor_by_image", "imitate_sorting_sequence", "make_kong", "play_tic_tac_toe")
+HZ = 25  # RoboDojo's control steps per second
 # RoboLab-120's tasks by its own difficulty label. Their class names end in "Task".
 DIFFICULTIES = {
     "Simple": "AnimalsInBin BBQSauceInBin BagelsOnPlate BananaInBowl BananaOnPlate BananaThenRubiksCube BigPumpkinInBin BowlInBin "
@@ -71,13 +75,18 @@ REQUIRED = {
         "protocol": ("sampling", "trained_on_eval_init_states", "replaced_layouts"),
         "software": ("robodojo", "robodojo_assets", "isaac_sim"),
     },
+    REALTIME: {
+        "agent": ("name", "params", "interface"),
+        "protocol": ("sampling", "trained_on_eval_init_states", "replaced_layouts", "hardware"),
+        "software": ("robodojo", "robodojo_assets", "isaac_sim"),
+    },
     "robolab": {
         "agent": ("name", "params", "interface"),
         "protocol": ("runs_per_task", "instruction_type", "sampling", "trained_on_eval_init_states"),
         "software": ("robolab", "isaac_sim", "isaac_lab"),
     },
 }
-EXAMPLE = {"libero": "spatial-00-07", "robodojo": "stack_bowls-07", "robolab": "BananaInBowlTask-07"}
+EXAMPLE = {"libero": "spatial-00-07", "robodojo": "stack_bowls-07", REALTIME: "make_kong-07", "robolab": "BananaInBowlTask-07"}
 INTERFACES = ("json", "code", "mcp")
 EVALUATION = ("gpus", "hours", "latency", "code", "notes")  # all optional
 SITE = "https://littleor.github.io/RUA-Leaderboards"
@@ -171,8 +180,11 @@ def check_run(root):
     trained = parts["protocol"].get("trained_on_eval_init_states")
     if trained not in (None, "", {}) and not isinstance(trained, bool):
         errors["submission.json: protocol.trained_on_eval_init_states must be true or false"].append(repr(trained))
-    if bench == "robodojo":
-        return bench, check_replaced(parts["protocol"].get("replaced_layouts"))
+    hardware = parts["protocol"].get("hardware")
+    if bench == REALTIME and hardware not in (None, "", {}) and not is_text(hardware):
+        errors['submission.json: protocol.hardware must be text, e.g. "1 x NVIDIA A100 80GB, one rollout at a time"'].append(repr(hardware))
+    if bench in ("robodojo", REALTIME):
+        return bench, check_replaced(parts["protocol"].get("replaced_layouts"), MOVING if bench == REALTIME else CONFIGS)
     if bench == "robolab":
         return bench, check_runs(parts["protocol"])
     limits = parts["protocol"].get("max_steps")
@@ -190,12 +202,20 @@ def is_layout(sample):
     return bool(m) and m[1] in CONFIGS and int(m[2]) < CONFIGS[m[1]][2]
 
 
-def check_replaced(replaced):
+def check_replaced(replaced, configs):
     if replaced in (None, "", {}):
         return set()  # reported as missing already
     if not isinstance(replaced, list) or not all(map(is_layout, replaced)):
         errors['submission.json: protocol.replaced_layouts must be a list of samples, e.g. ["fill_egg_holder-00"], or []'].append(repr(replaced)[:200])
         return set()
+    other = [s for s in replaced if s.rsplit("-", 1)[0] not in configs]
+    if other:
+        errors["submission.json: protocol.replaced_layouts has layouts of tasks that are not on this board"] += other
+    for c in configs:
+        _, n, layouts = CONFIGS[c]
+        gone = sum(s.rsplit("-", 1)[0] == c for s in set(replaced))
+        if gone > layouts - n:  # else the run would pass with fewer samples than the others
+            errors["submission.json: more layouts replaced than RoboDojo has spare ones. Open an issue before you submit"].append(f"{c}: {gone}, {layouts - n} spare")
     return set(replaced)
 
 
@@ -211,9 +231,9 @@ def check_runs(protocol):
     return RUNS
 
 
-def robodojo_samples(replaced):
+def robodojo_samples(replaced, configs=CONFIGS):
     """The samples of a run: each config's first layouts, where the next spare one stands in for each unstable one."""
-    return [f"{c}-{i:02d}" for c, (_, n, layouts) in CONFIGS.items()
+    return [f"{c}-{i:02d}" for c, (_, n, layouts) in ((c, CONFIGS[c]) for c in configs)
             for i in [i for i in range(layouts) if f"{c}-{i:02d}" not in replaced][:n]]
 
 
@@ -235,8 +255,9 @@ def check_results(root, bench, samples, limits):
         except (ValueError, KeyError, TypeError):
             errors['results.jsonl: not a JSON object with a "sample"'].append(f"line {n}")
             continue
-        if bench == "robodojo" and is_layout(s) and s not in known:
-            errors["results.jsonl: not one of the run's layouts (a spare one only stands in for one in protocol.replaced_layouts)"].append(s)
+        if bench in ("robodojo", REALTIME) and is_layout(s) and s not in known:
+            errors["results.jsonl: not one of the run's layouts (a spare one only stands in for one in protocol.replaced_layouts)" if bench == "robodojo" or s.rsplit("-", 1)[0] in MOVING
+                   else "results.jsonl: not a task of the real-time board"].append(s)
         elif not isinstance(s, str) or s not in known:
             errors[f"results.jsonl: unknown sample (expected e.g. {EXAMPLE[bench]})"].append(str(s))
         elif s in rows:
@@ -247,7 +268,7 @@ def check_results(root, bench, samples, limits):
             errors['results.jsonl: needs the benchmark\'s "score", from 0 to 1, and 1 for a success'].append(f"{s}: {r.get('score')!r}")
         elif bench == "robolab" and "replay" in r and not is_replay(r["replay"]):
             errors['results.jsonl: "replay" must be like {"calls_the_same": 12, "success": false}'].append(f"{s}: {r['replay']!r}")
-        elif bench == "robodojo" and r.get("attempt") is not None and not (is_step(r["attempt"]) and 1 <= r["attempt"] <= ATTEMPTS):
+        elif bench in ("robodojo", REALTIME) and r.get("attempt") is not None and not (is_step(r["attempt"]) and 1 <= r["attempt"] <= ATTEMPTS):
             errors[f'results.jsonl: "attempt" must be from 1 to {ATTEMPTS}'].append(f"{s}: {r['attempt']!r}")
         else:
             rows[s] = r
@@ -276,7 +297,49 @@ def check_image(root, x, where):
         errors["traces: image file missing"].append(f"{where}: {path}")
 
 
-def check_trace(root, s, steps):
+def steps_of(seconds):
+    """How many control steps the world goes on in this time, as realtime.py counts them."""
+    return math.ceil(round(seconds * HZ, 6))
+
+
+def check_waits(s, turns, steps):
+    """The real-time board: every reply took time, and the world went on for as long. Returns for each recorded row whether the
+    agent was thinking then, as the trace has it, or None if the trace is not in order."""
+    if not turns:  # a sample whose simulator failed in every attempt does not get here
+        errors["traces: no turns, but the simulator did not fail"].append(s)
+        return None
+    good, rows, done, ended = True, [False], 0, 0
+    last = [(i, len(t["waits"]) - 1) for i, t in enumerate(turns) if isinstance(t, dict) and objects(t.get("waits")) and t["waits"]][-1:]
+    for i, t in enumerate(turns):
+        where = f"{s} turn {i}"
+        waits = t.get("waits") if isinstance(t, dict) else None
+        if not objects(waits) or not any(w.get("for") == "model" for w in waits):
+            errors['traces: a turn needs "waits", with one for "model": how long the reply took'].append(where)
+            good = False
+            continue
+        spans = [c["steps"] for c in (t.get("calls") if objects(t.get("calls")) else []) if isinstance(c.get("steps"), list) and len(c["steps"]) == 2 and all(map(is_step, c["steps"]))]
+        for k, w in enumerate(waits):
+            seconds, at, n = w.get("seconds"), w.get("at"), w.get("steps")
+            if not (is_text(w.get("for")) and (is_positive(seconds) or (type(seconds) in (int, float) and seconds == 0 and w["for"] != "model")) and is_step(at) and is_step(n)):
+                errors['traces: a wait must be like {"for": "model", "seconds": 1.84, "at": 29, "steps": 46}'].append(f"{where}: {w!r}"[:160])
+                good = False
+                continue
+            if not max(done, ended) <= at <= steps or (k == 0 and spans and at > spans[0][0]):
+                errors['traces: a wait\'s "at" is out of order (the steps the agent had used when the wait began)'].append(f"{where}: {at}")
+                good = False
+                continue
+            due = steps_of(seconds)
+            # the episode may end while the agent thinks, which cuts its last wait short: then nothing moves after it
+            if n != due and not (n < due and (i, k) == last[0] and i == len(turns) - 1 and at == steps):
+                errors[f"traces: the world must go on for as long as the wait took, {HZ} steps a second, rounded up"].append(f"{where}: {n} steps for {seconds} s, not {due}")
+            rows += [False] * (at - done) + [True] * n
+            done = at
+        ended = max([ended, *(b for _, b in spans)])
+    return rows + [False] * (steps - done) if good else None
+
+
+def check_trace(root, s, steps, realtime=False):
+    """Returns the rows in which the agent was thinking, for the real-time board (check_waits)."""
     try:
         trace = load(f"{root}/traces/{s}.json")
         turns = trace["turns"]
@@ -321,6 +384,7 @@ def check_trace(root, s, steps):
                 errors['traces: call "steps" out of order or past the end'].append(f"{where}: [{a}, {b}] of {steps}")
             else:
                 at = b
+    return check_waits(s, turns, steps) if realtime else None
 
 
 def check_states(root, s, steps):
@@ -353,8 +417,9 @@ def check_states(root, s, steps):
         errors["states: simulator time (column 0) must increase"].append(s)
 
 
-def check_robodojo_states(root, s, r):
-    """What recorder.py wrote: everything that moved, and the scene as the episode began."""
+def check_robodojo_states(root, s, r, realtime=False, waiting=None):
+    """What recorder.py wrote: everything that moved, and the scene as the episode began. On the real-time board the rows in which
+    the agent was thinking are left out of the count, and have to be where the trace says (WAITING)."""
     steps = r["steps"]
     try:
         with open(f"{root}/scenes/{s}.usdc", "rb") as f:
@@ -370,10 +435,32 @@ def check_robodojo_states(root, s, r):
             if missing:
                 errors["states: array missing (is it recorder.py's file?)"].append(f"{s}: {', '.join(missing)}")
                 return
+            thought = z["waiting"] if "waiting" in z else None
+            if not realtime and thought is not None and thought.any():
+                errors[f"states: the world went on while the agent was thinking: this belongs on the real-time board ({REALTIME})"].append(s)
+                return
+            if realtime:
+                if thought is None or thought.dtype != bool or thought.ndim != 1:
+                    errors['states: no "waiting" array (was realtime.py used?)'].append(s)
+                    return
+                if int((~thought).sum()) != steps + 1:
+                    errors["states: needs steps + 1 rows besides those in which the agent was thinking"].append(f"{s}: {int((~thought).sum())} for {steps} steps")
+                elif waiting is not None and thought.tolist() != waiting:
+                    errors["states: the agent was thinking in other rows than the trace's waits say"].append(f"{s}: {int(thought.sum())} rows, {sum(waiting)} in the trace")
+                given = z["actions"]
+                if len(given) and given.ndim != 2:
+                    errors["states: actions must be one row per step"].append(f"{s}: {given.shape}")
+                elif len(given) == len(thought) - 1 > 1:
+                    still = ((given[1:] == given[:-1]) | (np.isnan(given[1:]) & np.isnan(given[:-1]))).all(axis=1)
+                    if not still[thought[2:]].all():
+                        errors["states: the robot must keep its last command while the agent is thinking"].append(f"{s}: {int((~still[thought[2:]]).sum())} rows")
+                steps = len(thought) - 1
             bodies = len(z["bodies"])
             for k in z.files:
                 x = z[k]
-                if k != "scores" and x.dtype.kind == "f" and not np.isfinite(x).all():
+                # an agent may command joints at one step and a pose at another: NaN stands for the kind not given
+                fine = np.isfinite(x).any(axis=-1).all() and not np.isinf(x).any() if k == "actions" and len(x) else x.dtype.kind != "f" or np.isfinite(x).all()
+                if k != "scores" and not fine:
                     errors["states: NaN or infinity"].append(f"{s}: {k}")
                 if k == "poses":
                     if x.shape != (steps + 1, bodies, 7) or x.dtype != np.float32:
@@ -480,6 +567,18 @@ def print_robodojo(rows):
     print(f"{'Without Open':<16}{one(own[0])}    {one(own[1])}   RoboDojo's own average, over the other four")
 
 
+def print_realtime(rows, thinking):
+    """Success rate and score per task and over all samples, and how long the agent took. THINKING: seconds of every wait, by sample."""
+    print(f"{'':<32}success  score")
+    for name in (*MOVING, "Average"):
+        got = [r for k, r in rows.items() if name in ("Average", k.rsplit("-", 1)[0])]
+        both = [100 * sum(r[k] for r in got) / len(got) if got else 0 for k in ("success", "score")]
+        print(f"{name:<32}{one(both[0])}    {one(both[1])}   {sum(r['success'] for r in got)} / {len(got)}")
+    if thinking:
+        turns = [x for waits in thinking.values() for x in waits]
+        print(f"The agent thought {np.median(turns):.2f} s a turn (median), {np.median([sum(x) for x in thinking.values()]):.1f} s a sample")
+
+
 def print_robolab(rows):
     """Success rate and score over all samples, as RoboLab reports them, and per difficulty."""
     print(f"{'':<16}success  score")
@@ -536,19 +635,23 @@ def main():
         pass
     expected_id = os.path.splitext(os.path.basename(sys.argv[2]))[0] if len(sys.argv) == 3 else None
     check_readme(root, bench, expected_id, agent_name)
-    robodojo = bench == "robodojo"
-    samples = robodojo_samples(protocol) if robodojo else [f"{t}-{i:02d}" for t in sorted(DIFFICULTY) for i in range(protocol)] if bench == "robolab" else SAMPLES
+    realtime = bench == REALTIME
+    robodojo = bench == "robodojo" or realtime
+    samples = robodojo_samples(protocol, MOVING if realtime else CONFIGS) if robodojo else [f"{t}-{i:02d}" for t in sorted(DIFFICULTY) for i in range(protocol)] if bench == "robolab" else SAMPLES
     rows = check_results(root, bench, samples, protocol if bench == "libero" else {})
     missing = [s for s in samples if s not in rows]
     if missing:
         errors["results.jsonl: sample missing (count a crashed rollout as a failure)"] += missing
+    thinking = {}
     for s, r in rows.items():
         if robodojo and r.get("end_reason") == "error" and not r["steps"] and not r["success"]:
             warnings["no recording, because the simulator failed in every attempt (this counts as a failure)"].append(s)
             continue
-        check_trace(root, s, r["steps"])
+        waiting = check_trace(root, s, r["steps"], realtime)
+        if waiting:
+            thinking[s] = [sum(w["seconds"] for w in t["waits"]) for t in load(f"{root}/traces/{s}.json")["turns"]]
         if robodojo:
-            check_robodojo_states(root, s, r)
+            check_robodojo_states(root, s, r, realtime, waiting)
         elif bench == "robolab":
             check_robolab_states(root, s, r)
         else:
@@ -556,7 +659,10 @@ def main():
 
     report("WARN ", warnings)
     report("ERROR", errors)
-    {"libero": print_libero, "robodojo": print_robodojo, "robolab": print_robolab}[bench](rows)
+    if realtime:
+        print_realtime(rows, thinking)
+    else:
+        {"libero": print_libero, "robodojo": print_robodojo, "robolab": print_robolab}[bench](rows)
     print("NOT READY: fix the errors above" if errors else "READY to upload")
     if len(sys.argv) == 3 and not errors:
         with open(sys.argv[2], "w", newline="", encoding="utf-8") as f:

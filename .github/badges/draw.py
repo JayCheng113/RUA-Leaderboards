@@ -28,7 +28,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-BENCHES = {"libero": "LIBERO", "robodojo": "RoboDojo", "robolab": "RoboLab-120"}  # folder in data/ -> name on the badge
+BENCHES = {"libero": "LIBERO", "robodojo": "RoboDojo", "robodojo-realtime": "RoboDojo Real-time", "robolab": "RoboLab-120"}  # folder in data/ -> name on the badge
 SITE = "https://littleor.github.io/RUA-Leaderboards"
 RAW = "https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges"
 

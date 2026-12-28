@@ -25,7 +25,7 @@ A **sample** is `<config>-<layout>`, e.g. `stack_bowls-07` or `hang_mugs_random-
 
 - The 12 Generalization tasks have 25 standard samples and 25 `_random` ones, the other 30 tasks have 50 each. [`tasks.csv`](../../data/robodojo/tasks.csv) lists them.
 - Run each config's first layouts: `00`-`24` or `00`-`49`.
-- **Unstable layouts are replaced**, as RoboDojo's own client does. If its check rejects a layout at the reset, or PhysX breaks during the episode, that layout does not count and the config's next spare one (`25` or `50`, then the one after) takes its place. List what was replaced in `protocol.replaced_layouts`.
+- **Unstable layouts are replaced**, as RoboDojo's own client does. If its check rejects a layout at the reset, or PhysX breaks during the episode, that layout does not count and the config's next spare one (`25` or `50`, then the one after) takes its place. List what was replaced in `protocol.replaced_layouts`. If a config runs out of spare ones, [open an issue](https://github.com/Littleor/RUA-Leaderboards/issues).
 - **Everything else counts**, apart from the crashes above.
 
 [`example/robodojo/`](../../example/robodojo) has two real samples of SPAR-9B-RL-RoboDojo, one success and one failure, without their camera images.

@@ -13,20 +13,24 @@
 
 <p><a href="#libero"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/benchmarks/libero-dark.webp">
-  <img src="assets/benchmarks/libero.webp" width="32%" alt="LIBERO: 40 tasks, 2,000 samples">
+  <img src="assets/benchmarks/libero.webp" width="24%" alt="LIBERO: 40 tasks, 2,000 samples">
 </picture></a>
 <a href="#robodojo"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/benchmarks/robodojo-dark.webp">
-  <img src="assets/benchmarks/robodojo.webp" width="32%" alt="RoboDojo: 42 tasks, 2,100 samples">
+  <img src="assets/benchmarks/robodojo.webp" width="24%" alt="RoboDojo: 42 tasks, 2,100 samples">
 </picture></a>
 <a href="#robolab-120"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/benchmarks/robolab-dark.webp">
-  <img src="assets/benchmarks/robolab.webp" width="32%" alt="RoboLab-120: 120 tasks, 1,200 samples">
+  <img src="assets/benchmarks/robolab.webp" width="24%" alt="RoboLab-120: 120 tasks, 1,200 samples">
+</picture></a>
+<a href="#robodojo-real-time"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/benchmarks/robodojo-realtime-dark.webp">
+  <img src="assets/benchmarks/robodojo-realtime.webp" width="24%" alt="RoboDojo Real-time: 5 tasks, 250 samples">
 </picture></a></p>
 
 </div>
 
-**RUA Leaderboard** compares robot-use agents (RUAs): vision-language models that operate a robot through actions, code or tool calls. It covers **[LIBERO](#libero)**, **[RoboDojo](#robodojo)** and **[RoboLab-120](#robolab-120)**. This repository records **which samples each agent passed**; the [website](https://littleor.github.io/RUA-Leaderboards/) opens the rollouts behind them.
+**RUA Leaderboard** compares robot-use agents (RUAs): vision-language models that operate a robot through actions, code or tool calls. It covers **[LIBERO](#libero)**, **[RoboDojo](#robodojo)**, **[RoboLab-120](#robolab-120)** and **[RoboDojo Real-time](#robodojo-real-time)**, where the world goes on while the agent thinks. This repository records **which samples each agent passed**; the [website](https://littleor.github.io/RUA-Leaderboards/) opens the rollouts behind them.
 
 <p align="center"><a href="https://littleor.github.io/RUA-Leaderboards/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.webp">
@@ -39,6 +43,7 @@
 
 ## News
 
+- **2026-12-28 · [RoboDojo Real-time](#robodojo-real-time):** Added a board on which the world goes on while the agent thinks, with 3D replays that show it, and opened submissions. First full run: [SPAR-9B-RL-RoboDojo](https://arxiv.org/abs/2612.22941) (**0.4%**).
 - **2026-12-27 · [RoboLab-120](#robolab-120):** Added [PyRUA-Coder-1.0](https://github.com/Littleor/RUA-Leaderboards/pull/11) (**64.3%**), the first full run on RoboLab-120 (1,200 samples with 3D replays).
 - **2026-12-26 · [LIBERO](#libero):** Added [Rehearse-4B](https://github.com/Littleor/RUA-Leaderboards/pull/10) (**87.2%**, 2,000 3D replays).
 - **2026-12-25 · [LIBERO](#libero):** Added [Datum-4B-RL](https://github.com/Littleor/RUA-Leaderboards/pull/9) (**80.6%**) and [Datum-4B-SFT](https://github.com/Littleor/RUA-Leaderboards/pull/8) (**74.3%**).
@@ -52,7 +57,7 @@ Every agent added has its own entry on the [News page](https://littleor.github.i
 
 ## Results
 
-One table per benchmark: [LIBERO](#libero), [RoboDojo](#robodojo) and [RoboLab-120](#robolab-120). The last two are open for submissions.
+One table per benchmark: [LIBERO](#libero), [RoboDojo](#robodojo), [RoboLab-120](#robolab-120) and [RoboDojo Real-time](#robodojo-real-time). The last three are open for submissions.
 
 ### LIBERO
 
@@ -120,6 +125,22 @@ Success rate (%) over 1,200 samples: 120 tasks × 10 runs, across three difficul
 
 **Open for submissions.** Our compute is limited, so we cannot evaluate every agent ourselves (the site also shows a 120-sample preview by PEAR-27B). [Submit your results](submission/robolab/SUBMIT.md), and everyone can easily look them up and cite them.
 
+### RoboDojo Real-time
+
+Success rate (%) over 250 samples: the 5 RoboDojo tasks in which something moves by itself × 50 layouts. On the other boards the simulator stands still while the agent thinks. Here it runs on for as long as each reply takes, so a slow agent finds the object gone. The average is over all samples.
+
+<!-- robodojo-realtime-scores:start (generated, do not edit by hand) -->
+
+| Agent | Params | Interface | Average | Conveyor | Second arm | Samples |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [SPAR-9B-RL-RoboDojo](https://arxiv.org/abs/2612.22941) | 9B | JSON | **0.4** | 0.0 | 0.7 | [csv](data/robodojo-realtime/results/spar-9b-rl-robodojo.csv) |
+
+<!-- robodojo-realtime-scores:end -->
+
+A score depends on what the agent ran on: `notes` in [`agents.json`](data/robodojo-realtime/agents.json) says so. It is not comparable with the RoboDojo table, which has all 42 tasks.
+
+**Open for submissions.** Our compute is limited, so we cannot evaluate every agent ourselves. [Submit your results](submission/robodojo-realtime/SUBMIT.md), and everyone can easily look them up and cite them.
+
 ## Data
 
 ```text
@@ -150,6 +171,8 @@ For RoboDojo, a sample is `<config>-<layout>`: `stack_bowls-07` is layout 7 of `
 
 For RoboLab-120, a sample is `<task>-<run>`: `BananaInBowlTask-07` is run 7 of `BananaInBowlTask`. [`tasks.csv`](data/robolab/tasks.csv) has all 120 tasks and their difficulty.
 
+For RoboDojo Real-time, samples are named as for RoboDojo. [`tasks.csv`](data/robodojo-realtime/tasks.csv) has its 5 tasks.
+
 ### Score a subset
 
 Pick the samples a paper used and average them. This scores initial states 11–16 of every task:
@@ -175,6 +198,7 @@ Put your run in one folder, upload it to Hugging Face and [open a pull request](
 | [LIBERO](submission/libero/SUBMIT.md) | **2,000** | 40 tasks × 50 init states, once each |
 | [RoboDojo](submission/robodojo/SUBMIT.md) | **2,100** | 42 tasks × 50 layouts, once each |
 | [RoboLab-120](submission/robolab/SUBMIT.md) | **1,200** | 120 tasks × 10 runs |
+| [RoboDojo Real-time](submission/robodojo-realtime/SUBMIT.md) | **250** | 5 tasks × 50 layouts, once each |
 
 **Full runs only:** we do not take a part of a benchmark. Already ran it, or did a rollout crash? [How much to run](SUBMIT.md#how-much-to-run) says what has to be run again.
 
@@ -184,6 +208,7 @@ Put your run in one folder, upload it to Hugging Face and [open a pull request](
 | [`submission/libero/SUBMIT.md`](submission/libero/SUBMIT.md) | LIBERO: its samples, its own fields and how to record its states |
 | [`submission/robodojo/SUBMIT.md`](submission/robodojo/SUBMIT.md) | the same for RoboDojo, with the [recorder](submission/robodojo/recorder.py) for its 3D replays |
 | [`submission/robolab/SUBMIT.md`](submission/robolab/SUBMIT.md) | the same for RoboLab-120, with its own [recorder](submission/robolab/recorder.py) |
+| [`submission/robodojo-realtime/SUBMIT.md`](submission/robodojo-realtime/SUBMIT.md) | what is different from RoboDojo, with [`realtime.py`](submission/robodojo-realtime/realtime.py), which times each reply and lets the world go on |
 | [`check.py`](check.py) | checks the folder you submit, prints its scores and writes the CSV for the pull request |
 | [`example/`](example) | two real samples each of [LIBERO](example/libero), [RoboDojo](example/robodojo) and [RoboLab-120](example/robolab) in the submission format |
 

@@ -16,9 +16,11 @@ step t (25 Hz, the rate RoboDojo acts and films at). Nothing is rounded: poses a
     joints/<i>/...                  per articulation: names, positions, velocities and position targets
     points/<i>/values               per cloth its vertices, per liquid its particles, in the prim's own frame
     points/<i>/to_world             (T+1, 4, 4) where that frame is (USD's row vectors: world = value * matrix)
-    actions, action_names           the joint command of every control step
+    actions, action_names           the joint command of every control step (NaN: a kind of command not given then)
     scores            (T+1,)        RoboDojo's process score so far (0-100, before the success gate)
     events            JSON          other changes of the scene (visibility, material, light) and the step they came at
+    waiting           (T+1,)        only on the real-time board (realtime.py): the rows that passed while the agent was
+                                    thinking. T counts them, `steps` in results.jsonl does not
 
 The recorder only reads. It is never shown to the agent.
 """
@@ -88,6 +90,7 @@ class Recorder:
         self.points = [[] for _ in self.point_prims]
         self.point_frames = [[] for _ in self.point_prims]
         self.action_names, self.events = None, []
+        self.waiting = None  # realtime.py makes it a list
 
         self.scene = self._scene(Sdf)
         self._read()
@@ -150,11 +153,24 @@ class Recorder:
         except Exception:
             self.scores.append(float("nan"))
 
-    def step(self, action):
+    def step(self, action, waiting=False):
+        names = [f"{key}/{i}" for key in sorted(action) for i in range(len(np.atleast_1d(action[key])))]
         if self.action_names is None:
-            self.action_names = [f"{key}/{i}" for key in sorted(action) for i in range(len(np.atleast_1d(action[key])))]
-        self.actions.append(np.concatenate([np.atleast_1d(np.asarray(action[key], dtype=np.float64)) for key in sorted(action)]))
+            self.action_names = names
+        elif not set(names) <= set(self.action_names):  # joints first, then a pose: a column for each, empty where it was not given
+            every = sorted({*self.action_names, *names}, key=lambda n: (n.rsplit("/", 1)[0], int(n.rsplit("/", 1)[1])))
+            self.actions = [self._columns(a, self.action_names, every) for a in self.actions]
+            self.action_names = every
+        values = np.concatenate([np.atleast_1d(np.asarray(action[key], dtype=np.float64)) for key in sorted(action)])
+        self.actions.append(values if names == self.action_names else self._columns(values, names, self.action_names))
+        if self.waiting is not None:
+            self.waiting.append(waiting)
         self._read()
+
+    @staticmethod
+    def _columns(values, names, every):
+        given = dict(zip(names, values))
+        return np.array([given.get(n, np.nan) for n in every])
 
     def arrays(self):
         out = {
@@ -163,6 +179,8 @@ class Recorder:
             "actions": np.array(self.actions), "action_names": np.array(self.action_names or []), "scores": np.array(self.scores),
             "objects": np.array(json.dumps(self.objects)), "events": np.array(json.dumps(self.events, ensure_ascii=False)), "hz": np.array(25.0),
         }
+        if self.waiting is not None:
+            out["waiting"] = np.array(self.waiting, dtype=bool)
         for i, ((root, names, _), log) in enumerate(zip(self.articulations, self.joints)):
             out[f"joints/{i}/root"], out[f"joints/{i}/names"] = np.array(root), np.array(names)
             for key, rows in log.items():
