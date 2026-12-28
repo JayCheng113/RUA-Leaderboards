@@ -104,6 +104,7 @@ Success rate (%) over 2,100 samples: 42 tasks × 50 layouts, in five dimensions.
 
 | Agent | Params | Interface | Average | Generalization | Memory | Precision | Long-horizon | Open | Samples |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [Native-RUA-9B](https://arxiv.org/abs/2612.28879) | 9B | Code | **46.8** | 41.2 | 45.3 | 63.3 | 43.5 | 43.3 | [csv](data/robodojo/results/nativerua-9b.csv) |
 | [PyRUA-Coder-1.0](https://arxiv.org/abs/2612.17172) | 27B | Code | **33.3** | 26.8 | 65.0 | 7.8 | 28.3 | 50.0 | [csv](data/robodojo/results/pyrua-coder-1-0.csv) |
 | [SPAR-9B-RL-RoboDojo](https://arxiv.org/abs/2612.22941) | 9B | JSON | **13.7** | 10.3 | 17.3 | 1.3 | 16.5 | 25.8 | [csv](data/robodojo/results/spar-9b-rl-robodojo.csv) |
 
