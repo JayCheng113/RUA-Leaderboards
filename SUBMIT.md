@@ -128,7 +128,7 @@ This is what the 3D replay plays. What to record depends on the simulator, and e
 
 ### README.md
 
-The dataset card shown on Hugging Face. Include your agent's information and links, explain that the repository holds evaluation results submitted to the [RUA Leaderboard](https://littleor.github.io/RUA-Leaderboards/), and pre-place your rank badge using the same `<id>` you will add to `agents.json` in step 3:
+The dataset card shown on Hugging Face. Include your agent's information and links, explain that the repository holds evaluation results submitted to the [RUA Leaderboard](https://leaderboard.ieai.cc/), and pre-place your rank badge using the same `<id>` you will add to `agents.json` in step 3:
 
 ```markdown
 ---
@@ -141,11 +141,11 @@ tags:
 
 # My-Agent — LIBERO Evaluation Results
 
-[![My-Agent on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/my-agent-4b.svg)](https://littleor.github.io/RUA-Leaderboards/model/my-agent-4b/)
+[![My-Agent on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/my-agent-4b.svg)](https://leaderboard.ieai.cc/model/my-agent-4b/)
 
-This dataset contains the full evaluation rollouts (per-sample outcomes, model traces and simulator states) of **My-Agent** on LIBERO, submitted to the [RUA Leaderboard](https://littleor.github.io/RUA-Leaderboards/).
+This dataset contains the full evaluation rollouts (per-sample outcomes, model traces and simulator states) of **My-Agent** on LIBERO, submitted to the [RUA Leaderboard](https://leaderboard.ieai.cc/).
 
-Watch interactive 3D replays and inspect every turn on the [RUA Leaderboard agent page](https://littleor.github.io/RUA-Leaderboards/model/my-agent-4b/).
+Watch interactive 3D replays and inspect every turn on the [RUA Leaderboard agent page](https://leaderboard.ieai.cc/model/my-agent-4b/).
 
 ## Agent
 
@@ -177,10 +177,10 @@ Use the badge image and agent page URL for your benchmark (replace `<id>` with y
 
 | Benchmark | Badge image | Agent page |
 |---|---|---|
-| LIBERO | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/<id>.svg` | `https://littleor.github.io/RUA-Leaderboards/model/<id>/` |
-| RoboDojo | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robodojo/<id>.svg` | `https://littleor.github.io/RUA-Leaderboards/robodojo/model/<id>/` |
-| RoboDojo Real-time | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robodojo-realtime/<id>.svg` | `https://littleor.github.io/RUA-Leaderboards/robodojo-realtime/model/<id>/` |
-| RoboLab-120 | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robolab/<id>.svg` | `https://littleor.github.io/RUA-Leaderboards/robolab/model/<id>/` |
+| LIBERO | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/<id>.svg` | `https://leaderboard.ieai.cc/model/<id>/` |
+| RoboDojo | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robodojo/<id>.svg` | `https://leaderboard.ieai.cc/robodojo/model/<id>/` |
+| RoboDojo Real-time | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robodojo-realtime/<id>.svg` | `https://leaderboard.ieai.cc/robodojo-realtime/model/<id>/` |
+| RoboLab-120 | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robolab/<id>.svg` | `https://leaderboard.ieai.cc/robolab/model/<id>/` |
 
 - The badge image is generated automatically once your pull request is merged (before then it shows as broken or alt text) and updates by itself whenever the leaderboard changes.
 - For any benchmark but LIBERO, update the benchmark tag, name, scores, badge and page URLs, and list `scenes/` under Contents. Leave out any optional links or fields that do not apply.

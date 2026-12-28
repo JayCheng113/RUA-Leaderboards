@@ -29,7 +29,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 BENCHES = {"libero": "LIBERO", "robodojo": "RoboDojo", "robodojo-realtime": "RoboDojo Real-time", "robolab": "RoboLab-120"}  # folder in data/ -> name on the badge
-SITE = "https://littleor.github.io/RUA-Leaderboards"
+SITE = "https://leaderboard.ieai.cc"
 RAW = "https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges"
 
 HERE = os.path.dirname(os.path.abspath(__file__))

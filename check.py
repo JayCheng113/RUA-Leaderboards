@@ -89,7 +89,7 @@ REQUIRED = {
 EXAMPLE = {"libero": "spatial-00-07", "robodojo": "stack_bowls-07", REALTIME: "make_kong-07", "robolab": "BananaInBowlTask-07"}
 INTERFACES = ("json", "code", "mcp")
 EVALUATION = ("gpus", "hours", "latency", "code", "notes")  # all optional
-SITE = "https://littleor.github.io/RUA-Leaderboards"
+SITE = "https://leaderboard.ieai.cc"
 BADGES = "https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges"
 SHOW = 5  # examples printed per kind of problem
 

@@ -1,13 +1,13 @@
 <div align="center">
 
-<p><a href="https://littleor.github.io/RUA-Leaderboards/"><picture>
+<p><a href="https://leaderboard.ieai.cc/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
   <img src="assets/logo.svg" alt="RUA Leaderboard" width="340">
 </picture></a></p>
 
 ### Robot-use Agents (RUA), judged sample by sample
 
-<a href="https://littleor.github.io/RUA-Leaderboards/"><img src="assets/badges/leaderboard.svg" alt="Leaderboard website"></a>
+<a href="https://leaderboard.ieai.cc/"><img src="assets/badges/leaderboard.svg" alt="Leaderboard website"></a>
 <a href="SUBMIT.md"><img src="assets/badges/submit.svg" alt="Submit your RUA"></a>
 <a href="https://arxiv.org/abs/2612.21840"><img src="assets/badges/paper.svg" alt="TurboRUA paper (arXiv)"></a>
 
@@ -30,9 +30,9 @@
 
 </div>
 
-**RUA Leaderboard** compares robot-use agents (RUAs): vision-language models that operate a robot through actions, code or tool calls. It covers **[LIBERO](#libero)**, **[RoboDojo](#robodojo)**, **[RoboLab-120](#robolab-120)** and **[RoboDojo Real-time](#robodojo-real-time)**, where the world goes on while the agent thinks. This repository records **which samples each agent passed**; the [website](https://littleor.github.io/RUA-Leaderboards/) opens the rollouts behind them.
+**RUA Leaderboard** compares robot-use agents (RUAs): vision-language models that operate a robot through actions, code or tool calls. It covers **[LIBERO](#libero)**, **[RoboDojo](#robodojo)**, **[RoboLab-120](#robolab-120)** and **[RoboDojo Real-time](#robodojo-real-time)**, where the world goes on while the agent thinks. This repository records **which samples each agent passed**; the [website](https://leaderboard.ieai.cc/) opens the rollouts behind them.
 
-<p align="center"><a href="https://littleor.github.io/RUA-Leaderboards/"><picture>
+<p align="center"><a href="https://leaderboard.ieai.cc/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.webp">
   <img src="assets/hero.webp" width="100%" alt="Eight agents scored on the same ten samples; one of those rollouts is open, with what the agent wrote in its last turn next to the 3D replay">
 </picture></a></p>
@@ -51,9 +51,9 @@
 - **2026-12-25 · [RoboLab-120](#robolab-120):** Added 3D replay support and opened submissions (with a 120-sample preview by PEAR-27B).
 - **2026-12-24 · [LIBERO](#libero):** Added community submissions [SPAR-9B-RL-LIBERO-Fast](https://github.com/Littleor/RUA-Leaderboards/pull/1) (**98.9%**), [PyRUA-Coder-1.0](https://github.com/Littleor/RUA-Leaderboards/pull/2) (**89.8%**), [SmolRUA-VL-2B-SFT](https://github.com/Littleor/RUA-Leaderboards/pull/3) (**89.6%**), [SmolRUA-Omni-2B-SFT](https://github.com/Littleor/RUA-Leaderboards/pull/3) (**84.8%**), and [PEAR-Go-27B](https://github.com/Littleor/RUA-Leaderboards/pull/4) (**76.5%**).
 - **2026-12-24 · [RoboDojo](#robodojo):** Added 3D replay support and opened submissions.
-- **2026-12-23 · [LIBERO](#libero):** Released the [website](https://littleor.github.io/RUA-Leaderboards/) with the initial LIBERO leaderboard and 3D replays.
+- **2026-12-23 · [LIBERO](#libero):** Released the [website](https://leaderboard.ieai.cc/) with the initial LIBERO leaderboard and 3D replays.
 
-Every agent added has its own entry on the [News page](https://littleor.github.io/RUA-Leaderboards/news/).
+Every agent added has its own entry on the [News page](https://leaderboard.ieai.cc/news/).
 
 ## Results
 
@@ -157,7 +157,7 @@ spatial-00-00,1
 spatial-00-01,1
 ```
 
-Prompts, model outputs and 3D replays are on the [website](https://littleor.github.io/RUA-Leaderboards/), where you can open the rollouts one by one. Here, only the samples in [`example/`](example) have traces and states.
+Prompts, model outputs and 3D replays are on the [website](https://leaderboard.ieai.cc/), where you can open the rollouts one by one. Here, only the samples in [`example/`](example) have traces and states.
 
 A sample is `<suite>-<task>-<initial state>`. `spatial-00-07` is LIBERO-Spatial, task 0, initial state 7, in LIBERO's default task order and with its own init-state files.
 
@@ -219,10 +219,10 @@ Found a wrong result? [Open an issue](https://github.com/Littleor/RUA-Leaderboar
 
 Every agent with results here has a badge with its rank. Put it in your README with one line, using your agent's `id` from [`agents.json`](data/libero/agents.json):
 
-[![TurboRUA-RL on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl.svg)](https://littleor.github.io/RUA-Leaderboards/model/turborua-4b-rl/)
+[![TurboRUA-RL on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl.svg)](https://leaderboard.ieai.cc/model/turborua-4b-rl/)
 
 ```markdown
-[![TurboRUA-RL on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl.svg)](https://littleor.github.io/RUA-Leaderboards/model/turborua-4b-rl/)
+[![TurboRUA-RL on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl.svg)](https://leaderboard.ieai.cc/model/turborua-4b-rl/)
 ```
 
 - [**All badges**](https://github.com/Littleor/RUA-Leaderboards/tree/badges#readme), each with its line to copy.
