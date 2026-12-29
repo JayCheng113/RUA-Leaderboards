@@ -225,7 +225,17 @@ Every agent with results here has a badge with its rank. Put it in your README w
 [![TurboRUA-RL on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl.svg)](https://leaderboard.ieai.cc/model/turborua-4b-rl/)
 ```
 
-- [**All badges**](https://github.com/Littleor/RUA-Leaderboards/tree/badges#readme), each with its line to copy.
+There are two more, with the rank among the agents of the same size and among those of the same type. Add `/size` or `/type` after the `id`, and link them to the board with that filter on:
+
+[![TurboRUA-RL on the RUA Leaderboard (4B models)](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl/size.svg)](https://leaderboard.ieai.cc/?size=4B#board)
+[![CaPtain-4B on the RUA Leaderboard (Code as policy)](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/captain-4b/type.svg)](https://leaderboard.ieai.cc/?type=code#board)
+
+```markdown
+[![TurboRUA-RL on the RUA Leaderboard (4B models)](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl/size.svg)](https://leaderboard.ieai.cc/?size=4B#board)
+```
+
+- [**All badges**](https://github.com/Littleor/RUA-Leaderboards/tree/badges#readme), each with its line to copy. Your agent's page on the website has them too.
+- A size or a type with only one agent on the board has no badge of its own yet.
 - The rank updates by itself when the leaderboard changes.
 - It follows the reader's light or dark theme.
 

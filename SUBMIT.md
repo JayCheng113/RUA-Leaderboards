@@ -183,6 +183,7 @@ Use the badge image and agent page URL for your benchmark (replace `<id>` with y
 | RoboLab-120 | `https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/robolab/<id>.svg` | `https://leaderboard.ieai.cc/robolab/model/<id>/` |
 
 - The badge image is generated automatically once your pull request is merged (before then it shows as broken or alt text) and updates by itself whenever the leaderboard changes.
+- Two more badges show your rank among the agents of the same size (`<id>/size.svg`) and of the same type (`<id>/type.svg`). See [Badge](README.md#badge).
 - For any benchmark but LIBERO, update the benchmark tag, name, scores, badge and page URLs, and list `scenes/` under Contents. Leave out any optional links or fields that do not apply.
 
 ## 2. Check and upload
