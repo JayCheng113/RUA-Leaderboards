@@ -13,8 +13,8 @@ Reads data/ and writes, for every agent, its rank
     OUT_DIR/<benchmark>/<agent>/size.svg    among the agents with as many parameters ("4B models")
     OUT_DIR/<benchmark>/<agent>/type.svg    among the agents that act the same way ("Code as policy")
 
-and OUT_DIR/README.md. The last two are left out where the agent would be the only one. badges.yml publishes OUT_DIR as the
-badges branch after every change to data/. READMEs elsewhere link to these paths: do not change them.
+and OUT_DIR/README.md. badges.yml publishes OUT_DIR as the badges branch after every change to data/. READMEs elsewhere link
+to these paths: do not change them.
 
 Each SVG holds its light and its dark colors. Its text is outlines of the site's font (Inter), because GitHub shows an SVG
 without web fonts.
@@ -267,8 +267,7 @@ def main():
             cards = [(f"{bench}/{agent['id']}.svg", rank, None, "")]
             for file, (group, query, member) in groups(agent).items():
                 among = [a["id"] for _, a in ranked if member(a)]
-                if len(among) > 1:
-                    cards.append((f"{bench}/{agent['id']}/{file}.svg", among.index(agent["id"]) + 1, group, query))
+                cards.append((f"{bench}/{agent['id']}/{file}.svg", among.index(agent["id"]) + 1, group, query))
             page += ["", f"### {agent['name']}"]
             for path, place, group, query in cards:
                 os.makedirs(os.path.dirname(f"{out}/{path}"), exist_ok=True)

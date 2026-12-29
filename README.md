@@ -235,7 +235,6 @@ There are two more, with the rank among the agents of the same size and among th
 ```
 
 - [**All badges**](https://github.com/Littleor/RUA-Leaderboards/tree/badges#readme), each with its line to copy. Your agent's page on the website has them too.
-- A size or a type with only one agent on the board has no badge of its own yet.
 - The rank updates by itself when the leaderboard changes.
 - It follows the reader's light or dark theme.
 
