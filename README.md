@@ -134,6 +134,7 @@ Success rate (%) over 250 samples: the 5 RoboDojo tasks in which something moves
 
 | Agent | Params | Interface | Average | Conveyor | Second arm | Samples |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [Native-RUA-9B](https://arxiv.org/abs/2612.28879) | 9B | Code | **37.2** | 0.0 | 62.0 | [csv](data/robodojo-realtime/results/nativerua-9b.csv) |
 | [SPAR-9B-RL-RoboDojo](https://arxiv.org/abs/2612.22941) | 9B | JSON | **0.4** | 0.0 | 0.7 | [csv](data/robodojo-realtime/results/spar-9b-rl-robodojo.csv) |
 
 <!-- robodojo-realtime-scores:end -->
